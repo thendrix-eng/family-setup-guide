@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Personal AI Agent — Setup Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1c1c1c;
+    --border: #2a2a2a;
+    --red: #CE1126;
+    --red-light: #e8273d;
+    --gold: #F1BE48;
+    --gold-light: #f5cd6a;
+    --green: #10b981;
+    --text: #fff8f0;
+    --muted: #8a8070;
+    --radius: 12px;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* Progress bar */
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 4px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+    transition: width 0.5s ease;
+    z-index: 100;
+    box-shadow: 0 0 12px rgba(206,17,38,0.6);
+  }
+
+  /* Cosmo overlay */
+  #cosmo-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .cosmo-img {
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 4px solid var(--gold);
+    box-shadow: 0 0 0 2px var(--red), 0 8px 32px rgba(0,0,0,0.6);
+    pointer-events: none;
+    animation: cosmoPop 2.5s ease forwards;
+  }
+
+  @keyframes cosmoCirclePop {
+    0%   { transform: scale(0) rotate(-15deg); opacity: 0; }
+    30%  { transform: scale(1.2) rotate(6deg); opacity: 1; }
+    50%  { transform: scale(0.92) rotate(-3deg); opacity: 1; }
+    65%  { transform: scale(1.0) rotate(0deg); opacity: 1; }
+    80%  { transform: scale(1.0) rotate(0deg); opacity: 1; }
+    100% { transform: scale(0) rotate(20deg); opacity: 0; }
+  }
+  @keyframes cosmoSlideLeft {
+    0%   { transform: translateX(-120%) rotate(-10deg) scale(0.7); opacity: 0; }
+    25%  { transform: translateX(10%) rotate(5deg) scale(1.05); opacity: 1; }
+    45%  { transform: translateX(0) rotate(-2deg) scale(1); opacity: 1; }
+    75%  { transform: translateX(0) rotate(0) scale(1); opacity: 1; }
+    100% { transform: translateX(-130%) rotate(-15deg) scale(0.5); opacity: 0; }
+  }
+  @keyframes cosmoSlamTop {
+    0%   { transform: translateY(-150%) scale(1.3); opacity: 0; }
+    20%  { transform: translateY(8%) scale(1.05); opacity: 1; }
+    35%  { transform: translateY(-4%) scale(0.96); opacity: 1; }
+    50%  { transform: translateY(0) scale(1); opacity: 1; }
+    75%  { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-160%) scale(0.6); opacity: 0; }
+  }
+  @keyframes cosmoSpinBR {
+    0%   { transform: scale(0) rotate(-360deg); opacity: 0; }
+    35%  { transform: scale(1.1) rotate(15deg); opacity: 1; }
+    55%  { transform: scale(0.95) rotate(-5deg); opacity: 1; }
+    70%  { transform: scale(1) rotate(0deg); opacity: 1; }
+    85%  { transform: scale(1) rotate(0deg); opacity: 1; }
+    100% { transform: scale(0) rotate(360deg); opacity: 0; }
+  }
+  @keyframes cosmoGrow {
+    0%   { transform: scale(0.05); opacity: 0; }
+    20%  { transform: scale(1.3); opacity: 1; }
+    40%  { transform: scale(0.9); opacity: 1; }
+    55%  { transform: scale(1.05); opacity: 1; }
+    70%  { transform: scale(1); opacity: 1; }
+    85%  { transform: scale(1); opacity: 1; }
+    100% { transform: scale(0.05); opacity: 0; }
+  }
+  @keyframes cosmoBounce {
+    0%   { transform: translateY(100px) scale(0.5); opacity: 0; }
+    25%  { transform: translateY(-20px) scale(1.1); opacity: 1; }
+    40%  { transform: translateY(8px) scale(0.95); opacity: 1; }
+    55%  { transform: translateY(-5px) scale(1.02); opacity: 1; }
+    65%  { transform: translateY(0) scale(1); opacity: 1; }
+    80%  { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(120px) scale(0.4); opacity: 0; }
+  }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    padding: 80px 20px 50px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 500px;
+    background: radial-gradient(circle, rgba(206,17,38,0.1) 0%, rgba(241,190,72,0.05) 50%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(206,17,38,0.15);
+    border: 1px solid rgba(206,17,38,0.35);
+    color: var(--gold);
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 24px;
+    animation: fadeInDown 0.6s ease both;
+    letter-spacing: 0.02em;
+  }
+
+  .hero-title {
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, #fff 0%, var(--gold) 60%, var(--red-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    animation: fadeInDown 0.6s ease 0.1s both;
+  }
+
+  .hero-subtitle {
+    font-size: clamp(1rem, 2.5vw, 1.15rem);
+    color: var(--muted);
+    max-width: 460px;
+    margin: 0 auto 40px;
+    animation: fadeInDown 0.6s ease 0.2s both;
+  }
+
+  /* Quick Setup Banner */
+  .quick-setup-banner {
+    max-width: 720px;
+    margin: 0 auto 24px;
+    padding: 0 20px;
+    animation: fadeInDown 0.6s ease 0.25s both;
+  }
+
+  .quick-setup-header {
+    background: linear-gradient(135deg, rgba(206,17,38,0.12), rgba(241,190,72,0.08));
+    border: 1px solid rgba(241,190,72,0.25);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    user-select: none;
+  }
+  .quick-setup-header:hover { border-color: rgba(241,190,72,0.5); }
+
+  .quick-badge {
+    background: var(--gold);
+    color: #000;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 100px;
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+
+  .quick-setup-title {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .quick-setup-sub {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .quick-chevron {
+    transition: transform 0.3s;
+    color: var(--muted);
+  }
+  .quick-setup-banner.open .quick-chevron { transform: rotate(180deg); }
+
+  .quick-setup-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+  .quick-setup-banner.open .quick-setup-body { max-height: 1200px; }
+
+  .quick-setup-content {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    padding: 20px;
+  }
+
+  .quick-setup-content p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 14px;
+    line-height: 1.7;
+  }
+
+  .quick-option {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .quick-option-icon { font-size: 20px; flex-shrink: 0; }
+
+  .quick-option-text { flex: 1; }
+  .quick-option-text strong { font-size: 14px; font-weight: 600; display: block; }
+  .quick-option-text span { font-size: 12px; color: var(--muted); }
+
+  .quick-option-btn {
+    background: linear-gradient(135deg, var(--red), #a50d1e);
+    color: white;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+  .quick-option-btn:hover { opacity: 0.85; }
+
+  /* OS Toggle */
+  .os-toggle-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 0;
+    animation: fadeInDown 0.6s ease 0.3s both;
+  }
+
+  .os-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    transition: color 0.2s;
+  }
+  .os-label.active { color: var(--text); }
+
+  .os-toggle {
+    position: relative;
+    width: 52px; height: 28px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .os-toggle-thumb {
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 20px; height: 20px;
+    background: linear-gradient(135deg, var(--red), var(--gold));
+    border-radius: 50%;
+    transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 2px 8px rgba(206,17,38,0.5);
+  }
+  .os-toggle.windows .os-toggle-thumb { transform: translateX(24px); }
+
+  /* Progress dots */
+  .progress-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin: 32px 0 24px;
+  }
+
+  .progress-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: all 0.3s;
+  }
+  .progress-dot.active { background: var(--red); box-shadow: 0 0 8px rgba(206,17,38,0.6); width: 20px; border-radius: 3px; }
+  .progress-dot.done { background: var(--gold); }
+
+  /* Steps */
+  .container { max-width: 720px; margin: 0 auto; padding: 0 20px 80px; }
+  .steps { display: flex; flex-direction: column; gap: 14px; }
+
+  .step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.3s;
+    animation: fadeInUp 0.5s ease both;
+  }
+  .step:nth-child(1) { animation-delay: 0.05s; }
+  .step:nth-child(2) { animation-delay: 0.1s; }
+  .step:nth-child(3) { animation-delay: 0.15s; }
+  .step:nth-child(4) { animation-delay: 0.2s; }
+  .step:nth-child(5) { animation-delay: 0.25s; }
+  .step:nth-child(6) { animation-delay: 0.3s; }
+
+  .step.active { border-color: rgba(206,17,38,0.5); box-shadow: 0 0 0 1px rgba(206,17,38,0.15), 0 4px 24px rgba(206,17,38,0.08); }
+  .step.completed { border-color: rgba(241,190,72,0.4); }
+  .step.locked { opacity: 0.4; pointer-events: none; }
+
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 24px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .step-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+  .step.active .step-num {
+    background: var(--red);
+    border-color: transparent;
+    color: white;
+    box-shadow: 0 0 12px rgba(206,17,38,0.5);
+  }
+  .step.completed .step-num {
+    background: var(--gold);
+    border-color: transparent;
+    color: #000;
+    font-size: 15px;
+  }
+
+  .step-title { font-size: 15px; font-weight: 600; flex: 1; }
+
+  .step-check {
+    width: 20px; height: 20px;
+    color: var(--gold);
+    opacity: 0; transform: scale(0);
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .step.completed .step-check { opacity: 1; transform: scale(1); }
+
+  .step-body {
+    padding: 0 24px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.3s ease;
+  }
+  .step.active .step-body, .step.open .step-body {
+    padding: 0 24px 24px;
+    max-height: 900px;
+  }
+
+  .step-desc {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 16px;
+    line-height: 1.7;
+  }
+
+  /* AI Provider Toggle (Step 3) */
+  .provider-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+  }
+
+  .provider-tab {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .provider-tab.active {
+    background: var(--red);
+    color: white;
+    box-shadow: 0 2px 8px rgba(206,17,38,0.4);
+  }
+
+  .provider-content { display: none; }
+  .provider-content.active { display: block; }
+
+  /* OS content */
+  .os-content { display: none; }
+  .os-content.mac { display: block; }
+  body.windows .os-content.mac { display: none; }
+  body.windows .os-content.windows { display: block; }
+
+  /* Code blocks */
+  .code-block {
+    background: #0d0d0d;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .code-block code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 13px;
+    color: var(--gold);
+    flex: 1;
+    word-break: break-all;
+  }
+
+  .copy-btn {
+    flex-shrink: 0;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .copy-btn:hover { background: var(--border); color: var(--text); }
+  .copy-btn.copied { background: rgba(241,190,72,0.15); border-color: rgba(241,190,72,0.4); color: var(--gold); }
+
+  /* Info card */
+  .info-card {
+    background: rgba(206,17,38,0.07);
+    border: 1px solid rgba(206,17,38,0.2);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #e8909a;
+    margin-bottom: 16px;
+  }
+
+  .info-card.gold {
+    background: rgba(241,190,72,0.07);
+    border-color: rgba(241,190,72,0.2);
+    color: #d4a93a;
+  }
+
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(206,17,38,0.1);
+    border: 1px solid rgba(206,17,38,0.3);
+    color: var(--red-light);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    margin-bottom: 14px;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .link-btn:hover { background: rgba(206,17,38,0.18); transform: translateY(-1px); }
+
+  /* Complete button */
+  .complete-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 13px;
+    background: linear-gradient(135deg, var(--red), #a50d1e);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+    letter-spacing: 0.01em;
+  }
+  .complete-btn:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(206,17,38,0.4); }
+  .complete-btn.gold-btn { background: linear-gradient(135deg, var(--gold), #c49520); color: #000; }
+  .complete-btn.gold-btn:hover { box-shadow: 0 4px 20px rgba(241,190,72,0.4); }
+
+  /* Done screen */
+  #done-screen {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+    animation: fadeInUp 0.6s ease both;
+  }
+  .done-emoji { font-size: 72px; margin-bottom: 20px; display: block; }
+  .done-title {
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--gold), var(--red-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+  .done-subtitle { color: var(--muted); font-size: 16px; max-width: 400px; margin: 0 auto; }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 20px;
+    color: var(--muted);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+  }
+  footer span { color: var(--gold); }
+
+  /* Animations */
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+<div id="cosmo-overlay"></div>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-badge">🔥 Personal AI Agent Setup</div>
+  <h1 class="hero-title">Your Personal<br>AI Agent</h1>
+  <p class="hero-subtitle">Set up in 15 minutes. No coding required. Works on Mac and Windows.</p>
+
+  <div class="os-toggle-wrap">
+    <span class="os-label active" id="mac-label">🍎 Mac</span>
+    <div class="os-toggle" id="os-toggle" onclick="toggleOS()">
+      <div class="os-toggle-thumb"></div>
+    </div>
+    <span class="os-label" id="win-label">🪟 Windows</span>
+  </div>
+</div>
+
+<!-- Quick Setup Banner -->
+<div class="quick-setup-banner" id="quick-setup-banner">
+  <div class="quick-setup-header" onclick="toggleQuickSetup()">
+    <span class="quick-badge">READ FIRST</span>
+    <div>
+      <div class="quick-setup-title">🖥️ Where will your agent live?</div>
+      <div class="quick-setup-sub">Dedicated device vs. cloud hosting — understand your options first</div>
+    </div>
+    <svg class="quick-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="quick-setup-body">
+    <div class="quick-setup-content">
+      <p>Your agent needs a computer to run on. If you're following this guide on the device you want to use — great, skip ahead. But if you want it running 24/7 without leaving your laptop on, read this first.</p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px;">
+        <div style="background:var(--surface2);border:1px solid rgba(241,190,72,0.2);border-radius:10px;padding:14px;">
+          <div style="font-size:22px;margin-bottom:6px;">💻</div>
+          <strong style="font-size:13px;color:var(--gold);display:block;margin-bottom:8px;">Old laptop / spare computer</strong>
+          <p style="font-size:12px;color:#6b9;margin-bottom:4px;font-weight:600;">✓ Pros</p>
+          <ul style="font-size:12px;color:var(--muted);padding-left:14px;line-height:1.9;margin-bottom:8px;">
+            <li>No monthly cost</li>
+            <li>Your data stays at home</li>
+            <li>Works offline</li>
+          </ul>
+          <p style="font-size:12px;color:#e88;margin-bottom:4px;font-weight:600;">✗ Cons</p>
+          <ul style="font-size:12px;color:var(--muted);padding-left:14px;line-height:1.9;">
+            <li>Need a spare device</li>
+            <li>Must stay plugged in</li>
+          </ul>
+        </div>
+        <div style="background:var(--surface2);border:1px solid rgba(206,17,38,0.2);border-radius:10px;padding:14px;">
+          <div style="font-size:22px;margin-bottom:6px;">☁️</div>
+          <strong style="font-size:13px;color:var(--red-light);display:block;margin-bottom:8px;">Cloud VPS (hosted server)</strong>
+          <p style="font-size:12px;color:#6b9;margin-bottom:4px;font-weight:600;">✓ Pros</p>
+          <ul style="font-size:12px;color:var(--muted);padding-left:14px;line-height:1.9;margin-bottom:8px;">
+            <li>No hardware needed</li>
+            <li>Always on, anywhere</li>
+            <li>One-click setup</li>
+          </ul>
+          <p style="font-size:12px;color:#e88;margin-bottom:4px;font-weight:600;">✗ Cons</p>
+          <ul style="font-size:12px;color:var(--muted);padding-left:14px;line-height:1.9;">
+            <li>~$5–7/month cost</li>
+            <li>Data on remote server</li>
+          </ul>
+        </div>
+      </div>
+
+      <p style="font-size:13px;color:var(--muted);margin-bottom:10px;"><strong style="color:var(--text);">Recommended cloud options</strong> (all beginner-friendly, one-click Ubuntu servers):</p>
+      <div class="quick-option">
+        <span class="quick-option-icon">🌊</span>
+        <div class="quick-option-text">
+          <strong>DigitalOcean Droplet</strong>
+          <span>$6/month · 1-click Ubuntu · most popular for beginners</span>
+        </div>
+        <a class="quick-option-btn" href="https://digitalocean.com" target="_blank">Open</a>
+      </div>
+      <div class="quick-option">
+        <span class="quick-option-icon">🤖</span>
+        <div class="quick-option-text">
+          <strong>Hetzner Cloud</strong>
+          <span>~$4/month · European, fast, cheapest option</span>
+        </div>
+        <a class="quick-option-btn" href="https://hetzner.com/cloud" target="_blank">Open</a>
+      </div>
+      <div class="quick-option">
+        <span class="quick-option-icon">🚂</span>
+        <div class="quick-option-text">
+          <strong>Railway.app</strong>
+          <span>Free tier available · deploy from browser, no Linux knowledge needed</span>
+        </div>
+        <a class="quick-option-btn" href="https://railway.app" target="_blank">Open</a>
+      </div>
+      <p style="margin-bottom:0;font-size:12px;color:var(--muted);">For any of these, Travis can help you get set up on a call. The guide below covers your local machine.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Progress dots -->
+<div class="progress-dots" id="progress-dots">
+  <div class="progress-dot active" data-dot="0"></div>
+  <div class="progress-dot" data-dot="1"></div>
+  <div class="progress-dot" data-dot="2"></div>
+  <div class="progress-dot" data-dot="3"></div>
+  <div class="progress-dot" data-dot="4"></div>
+  <div class="progress-dot" data-dot="5"></div>
+</div>
+
+<div class="container">
+  <div class="steps" id="steps">
+
+    <!-- Step 1 -->
+    <div class="step active" id="step-0">
+      <div class="step-header" onclick="toggleStep(0)">
+        <div class="step-num">1</div>
+        <div class="step-title">Install Node.js</div>
+        <svg class="step-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="step-body">
+        <p class="step-desc">Node.js is the engine that runs your agent. Download and install it like any normal app — takes about 2 minutes.</p>
+
+        <div class="os-content mac">
+          <a class="link-btn" href="https://nodejs.org" target="_blank">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open nodejs.org
+          </a>
+          <p class="step-desc">Click the big green "Download" button (LTS version), open the downloaded file, and follow the installer.</p>
+        </div>
+
+        <div class="os-content windows">
+          <a class="link-btn" href="https://nodejs.org" target="_blank">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open nodejs.org
+          </a>
+          <p class="step-desc">Click the big green "Download" button (LTS), run the .msi file, click Next through the installer.</p>
+        </div>
+
+        <p class="step-desc">Then verify it worked — open <strong style="color:var(--text)">Terminal</strong> (Mac) or <strong style="color:var(--text)">Command Prompt</strong> (Windows) and type:</p>
+        <div class="code-block">
+          <code>node --version</code>
+          <button class="copy-btn" onclick="copyCode(this, 'node --version')">Copy</button>
+        </div>
+        <div class="info-card gold">✅ You should see a number like v20.x.x or higher. That means it worked!</div>
+
+        <button class="complete-btn" onclick="completeStep(0)">✓ Node.js is installed — next step</button>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step locked" id="step-1">
+      <div class="step-header" onclick="toggleStep(1)">
+        <div class="step-num">2</div>
+        <div class="step-title">Install OpenClaw</div>
+        <svg class="step-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="step-body">
+        <p class="step-desc">OpenClaw is the app that powers your agent. One command and it's installed.</p>
+        <p class="step-desc">In your terminal, paste this and press Enter:</p>
+        <div class="code-block">
+          <code>npm install -g openclaw</code>
+          <button class="copy-btn" onclick="copyCode(this, 'npm install -g openclaw')">Copy</button>
+        </div>
+        <div class="info-card">⏳ Takes 1–2 minutes. Text will scroll — that's normal. Wait until the prompt comes back.</div>
+        <button class="complete-btn" onclick="completeStep(1)">✓ OpenClaw installed — next step</button>
+      </div>
+    </div>
+
+    <!-- Step 3 — AI Provider -->
+    <div class="step locked" id="step-2">
+      <div class="step-header" onclick="toggleStep(2)">
+        <div class="step-num">3</div>
+        <div class="step-title">Connect your AI</div>
+        <svg class="step-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="step-body">
+        <p class="step-desc">This gives your agent its brain. Choose whichever you prefer:</p>
+
+        <div class="provider-tabs">
+          <button class="provider-tab active" onclick="switchProvider('anthropic', this)">🟠 Anthropic (Claude)</button>
+          <button class="provider-tab" onclick="switchProvider('openai', this)">🟢 OpenAI (ChatGPT)</button>
+          <button class="provider-tab" onclick="switchProvider('manual', this)">🔑 API Key</button>
+        </div>
+
+        <!-- Anthropic OAuth -->
+        <div class="provider-content active" id="provider-anthropic">
+          <a class="link-btn" href="https://claude.ai" target="_blank">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open claude.ai
+          </a>
+          <p class="step-desc">Make sure you're logged in to claude.ai, then during <code style="color:var(--gold);font-size:12px;">openclaw init</code> (Step 5), choose <strong style="color:var(--text)">Anthropic OAuth</strong> and it'll open a browser window to connect.</p>
+          <div class="info-card gold">💡 Free Claude plan works fine. Pro plan gives your agent more speed and capacity.</div>
+        </div>
+
+        <!-- OpenAI OAuth -->
+        <div class="provider-content" id="provider-openai">
+          <a class="link-btn" href="https://platform.openai.com" target="_blank">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open platform.openai.com
+          </a>
+          <p class="step-desc">Log in to your OpenAI account. During <code style="color:var(--gold);font-size:12px;">openclaw init</code> (Step 5), choose <strong style="color:var(--text)">OpenAI OAuth</strong> and follow the browser login.</p>
+          <div class="info-card gold">💡 Your ChatGPT Plus subscription works here. GPT-4o will power your agent.</div>
+        </div>
+
+        <!-- Manual API Key -->
+        <div class="provider-content" id="provider-manual">
+          <p class="step-desc">Go to <a href="https://console.anthropic.com" target="_blank" style="color:var(--red-light)">console.anthropic.com</a>, sign up, click <strong style="color:var(--text)">API Keys → Create Key</strong>. Copy the key (starts with <code style="color:var(--gold);font-size:12px;">sk-ant-</code>).</p>
+          <div class="info-card">🔑 Keep this key private — don't share it. The free tier is enough to start.</div>
+        </div>
+
+        <button class="complete-btn" onclick="completeStep(2)">✓ Ready to connect AI — next step</button>
+      </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step locked" id="step-3">
+      <div class="step-header" onclick="toggleStep(3)">
+        <div class="step-num">4</div>
+        <div class="step-title">Create your Telegram bot</div>
+        <svg class="step-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="step-body">
+        <p class="step-desc">Telegram is how you'll talk to your agent. You'll create a private bot that only you can message — takes 2 minutes.</p>
+
+        <ol style="color:var(--muted);font-size:14px;padding-left:20px;line-height:2.2;margin-bottom:14px;">
+          <li>Open Telegram on your phone or computer</li>
+          <li>Search for <strong style="color:var(--gold)">@BotFather</strong> (blue checkmark)</li>
+          <li>Start a chat and send it:</li>
+        </ol>
+        <div class="code-block">
+          <code>/newbot</code>
+          <button class="copy-btn" onclick="copyCode(this, '/newbot')">Copy</button>
+        </div>
+        <ol style="color:var(--muted);font-size:14px;padding-left:20px;line-height:2.2;" start="4">
+          <li>Follow the prompts — pick any name you like</li>
+          <li>Copy the <strong style="color:var(--text)">token</strong> it gives you</li>
+        </ol>
+
+        <div class="info-card gold" style="margin-top:14px;">📱 No Telegram? Download it free from your app store — quick setup.</div>
+        <button class="complete-btn" onclick="completeStep(3)">✓ I have my bot token — next step</button>
+      </div>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="step locked" id="step-4">
+      <div class="step-header" onclick="toggleStep(4)">
+        <div class="step-num">5</div>
+        <div class="step-title">Run the setup</div>
+        <svg class="step-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="step-body">
+        <p class="step-desc">Two commands and your agent is live.</p>
+
+        <p class="step-desc"><strong style="color:var(--text)">First</strong> — run the setup wizard:</p>
+        <div class="code-block">
+          <code>openclaw init</code>
+          <button class="copy-btn" onclick="copyCode(this, 'openclaw init')">Copy</button>
+        </div>
+        <p class="step-desc">It'll walk you through connecting your AI and Telegram bot. Follow the prompts.</p>
+
+        <p class="step-desc" style="margin-top:16px;"><strong style="color:var(--text)">Then</strong> — start your agent:</p>
+        <div class="code-block">
+          <code>openclaw start</code>
+          <button class="copy-btn" onclick="copyCode(this, 'openclaw start')">Copy</button>
+        </div>
+        <div class="info-card gold">✅ You'll see a message saying OpenClaw is running. Keep this terminal window open.</div>
+        <button class="complete-btn" onclick="completeStep(4)">✓ My agent is running — next step</button>
+      </div>
+    </div>
+
+    <!-- Step 6 -->
+    <div class="step locked" id="step-5">
+      <div class="step-header" onclick="toggleStep(5)">
+        <div class="step-num">6</div>
+        <div class="step-title">Say hello 🎉</div>
+        <svg class="step-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="step-body">
+        <p class="step-desc">Open Telegram, find your bot, and send it a message. Try:</p>
+        <div class="code-block">
+          <code>What's the weather in Calgary?</code>
+          <button class="copy-btn" onclick="copyCode(this, 'What\'s the weather in Calgary?')">Copy</button>
+        </div>
+        <div style="background:rgba(241,190,72,0.07);border:1px solid rgba(241,190,72,0.2);border-radius:8px;padding:16px;margin-bottom:16px;">
+          <p style="color:var(--gold);font-size:14px;font-weight:700;margin-bottom:6px;">🤖 It replies. You're done.</p>
+          <p style="color:var(--muted);font-size:13px;">Your personal AI agent is live. It's yours — private, always on, and yours to customize.</p>
+        </div>
+        <button class="complete-btn gold-btn" onclick="completeStep(5)">🎉 My agent replied — I'm done!</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Done screen -->
+  <div id="done-screen">
+    <span class="done-emoji">🔥</span>
+    <h2 class="done-title">Welcome to the future.</h2>
+    <p class="done-subtitle">Travis is proud of you. You just set up your own personal AI agent — something most people still think is science fiction.</p>
+    <p style="color:var(--muted);font-size:13px;margin-top:24px;">See you at the workshop. 🦞</p>
+  </div>
+
+</div>
+
+<footer>
+  Built by <span>Travis</span> · Made with ♥ for family
+</footer>
+
+<script>
+  const cosmoPhotos = ['cosmo1-cutout.png','cosmo2-cutout.png','cosmo3-cutout.png','cosmo4-cutout.png','cosmo5-cutout.png','cosmo6-cutout.png','cosmo7-cutout.png','cosmo8-cutout.png','cosmo9-cutout.png','cosmo10-cutout.png'];
+
+  let completedSteps = 0;
+  const totalSteps = 6;
+
+  // OS detection
+  const isWindows = navigator.userAgent.toLowerCase().includes('win');
+  if (isWindows) {
+    document.body.classList.add('windows');
+    document.getElementById('os-toggle').classList.add('windows');
+    document.getElementById('mac-label').classList.remove('active');
+    document.getElementById('win-label').classList.add('active');
+  }
+
+  function toggleOS() {
+    const toggle = document.getElementById('os-toggle');
+    const macLabel = document.getElementById('mac-label');
+    const winLabel = document.getElementById('win-label');
+    if (toggle.classList.contains('windows')) {
+      toggle.classList.remove('windows');
+      document.body.classList.remove('windows');
+      macLabel.classList.add('active');
+      winLabel.classList.remove('active');
+    } else {
+      toggle.classList.add('windows');
+      document.body.classList.add('windows');
+      winLabel.classList.add('active');
+      macLabel.classList.remove('active');
+    }
+  }
+
+  function toggleQuickSetup() {
+    document.getElementById('quick-setup-banner').classList.toggle('open');
+  }
+
+  function toggleStep(idx) {
+    const step = document.getElementById('step-' + idx);
+    if (step.classList.contains('locked')) return;
+    step.classList.toggle('open');
+  }
+
+  function switchProvider(id, btn) {
+    document.querySelectorAll('.provider-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.provider-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('provider-' + id).classList.add('active');
+  }
+
+  // Shuffle array helper
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  let cosmoQueue = shuffle(cosmoPhotos);
+  let cosmoIdx = 0;
+
+  // Each style is a CSS animation name + class overrides
+  const cosmoStyles = [
+    // 1. Circle pop from center
+    { anim: 'cosmoCirclePop', duration: 2.4, shape: 'circle', pos: 'center' },
+    // 2. Slide in from left edge
+    { anim: 'cosmoSlideLeft', duration: 2.2, shape: 'circle', pos: 'left' },
+    // 3. Slam down from top
+    { anim: 'cosmoSlamTop', duration: 2.0, shape: 'circle', pos: 'top' },
+    // 4. Spin in from bottom right
+    { anim: 'cosmoSpinBR', duration: 2.5, shape: 'rounded', pos: 'bottomright' },
+    // 5. Tiny to giant
+    { anim: 'cosmoGrow', duration: 2.3, shape: 'circle', pos: 'center' },
+    // 6. Bounce up from bottom
+    { anim: 'cosmoBounce', duration: 2.4, shape: 'circle', pos: 'bottom' },
+  ];
+
+  function showCosmo() {
+    if (!cosmoPhotos.length) return;
+
+    // Pick next photo without repeats
+    if (cosmoIdx >= cosmoQueue.length) cosmoQueue = shuffle(cosmoPhotos), cosmoIdx = 0;
+    const photo = cosmoQueue[cosmoIdx++];
+
+    // Pick random style
+    const style = cosmoStyles[Math.floor(Math.random() * cosmoStyles.length)];
+
+    const overlay = document.getElementById('cosmo-overlay');
+    overlay.style.display = 'block';
+
+    const img = document.createElement('img');
+    img.style.position = 'absolute';
+    img.style.pointerEvents = 'none';
+    img.style.objectFit = 'cover';
+    img.style.animationFillMode = 'forwards';
+    img.style.animationTimingFunction = 'cubic-bezier(0.34,1.56,0.64,1)';
+    img.style.animationDuration = style.duration + 's';
+    img.style.animationName = style.anim;
+
+    // Cutout — no crop, no border, just Cosmo's shape
+    const size = 160 + Math.floor(Math.random() * 100);
+    img.style.width = size + 'px';
+    img.style.height = 'auto';
+    img.style.objectFit = 'contain';
+    img.style.filter = 'drop-shadow(0 4px 12px rgba(0,0,0,0.6))';
+
+    // Position based on style
+    const positions = {
+      center:      { left: (25 + Math.random() * 45) + 'vw', top: (20 + Math.random() * 40) + 'vh' },
+      left:        { left: '2vw', top: (20 + Math.random() * 45) + 'vh' },
+      top:         { left: (20 + Math.random() * 55) + 'vw', top: '5vh' },
+      bottom:      { left: (20 + Math.random() * 55) + 'vw', top: '65vh' },
+      bottomright: { left: '60vw', top: '55vh' },
+    };
+    const pos = positions[style.pos];
+    img.style.left = pos.left;
+    img.style.top = pos.top;
+
+    img.src = photo;
+    overlay.appendChild(img);
+
+    setTimeout(() => {
+      if (overlay.contains(img)) overlay.removeChild(img);
+      if (!overlay.children.length) overlay.style.display = 'none';
+    }, style.duration * 1000 + 200);
+  }
+
+  function updateProgress() {
+    const pct = (completedSteps / totalSteps) * 100;
+    document.getElementById('progress-bar').style.width = pct + '%';
+    const dots = document.querySelectorAll('.progress-dot');
+    dots.forEach((dot, i) => {
+      dot.classList.remove('active', 'done');
+      if (i < completedSteps) dot.classList.add('done');
+      else if (i === completedSteps) dot.classList.add('active');
+    });
+  }
+
+  function completeStep(idx) {
+    const step = document.getElementById('step-' + idx);
+    step.classList.remove('active', 'open');
+    step.classList.add('completed');
+    completedSteps++;
+    updateProgress();
+    showCosmo();
+
+    if (idx + 1 < totalSteps) {
+      const next = document.getElementById('step-' + (idx + 1));
+      next.classList.remove('locked');
+      next.classList.add('active');
+      setTimeout(() => next.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+    } else {
+      setTimeout(celebrate, 400);
+    }
+  }
+
+  function celebrate() {
+    document.getElementById('steps').style.display = 'none';
+    document.getElementById('done-screen').style.display = 'block';
+    document.getElementById('done-screen').scrollIntoView({ behavior: 'smooth' });
+
+    const count = 200;
+    const defaults = { origin: { y: 0.6 } };
+    function fire(ratio, opts) {
+      confetti(Object.assign({}, defaults, opts, { particleCount: Math.floor(count * ratio) }));
+    }
+    fire(0.25, { spread: 26, startVelocity: 55, colors: ['#CE1126', '#F1BE48', '#ffffff'] });
+    fire(0.2, { spread: 60, colors: ['#F1BE48', '#e8c060'] });
+    fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8, colors: ['#CE1126', '#F1BE48', '#fff'] });
+    fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
+    fire(0.1, { spread: 120, startVelocity: 45 });
+  }
+
+  function copyCode(btn, text) {
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '✓ Copied';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    }).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      btn.textContent = '✓ Copied';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  updateProgress();
+</script>
+</body>
+</html>
